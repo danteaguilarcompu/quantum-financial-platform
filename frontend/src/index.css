@@ -1,0 +1,203 @@
+@import "tailwindcss";
+
+/* Valores por defecto = tema Quantum. prefs.ts los sobrescribe en runtime. */
+:root {
+  --q-bg: #060a13; --q-sidebar: #080d18; --q-panel: #0b1220; --q-panel2: #0f1729;
+  --q-line: #1c2942; --q-line2: #141f33; --q-text: #e6edf7; --q-text2: #c9d4e6;
+  --q-mut: #8b9bb4; --q-mut2: #5b6b85; --q-accent: #6d8dff; --q-accent2: #a78bfa;
+  --q-accent-hover: #5878e8; --q-up: #22c55e; --q-down: #ef4444; --q-grid: #16223a;
+  --q-radius: 14px; --q-radius-sm: 9px;
+  --q-navpy: 0.5rem; --q-cardp: 1rem; --q-statpy: 0.75rem;
+  --q-font-body: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+  --q-font-display: var(--q-font-body);
+}
+:root[data-font="sistema"] {
+  --q-font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --q-font-display: var(--q-font-body);
+}
+:root[data-font="editorial"] {
+  --q-font-body: Inter, "Segoe UI", system-ui, sans-serif;
+  --q-font-display: Georgia, "Times New Roman", serif;
+}
+
+html, body, #root { height: 100%; }
+body {
+  background: var(--q-bg);
+  color: var(--q-text);
+  font-family: var(--q-font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+h1, h2, h3 { font-family: var(--q-font-display); }
+::selection { background: color-mix(in srgb, var(--q-accent) 40%, transparent); }
+.scroll-thin::-webkit-scrollbar { width: 8px; height: 8px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: var(--q-line); border-radius: 8px; }
+.scroll-thin::-webkit-scrollbar-track { background: transparent; }
+input, select, textarea { outline: none; }
+input:focus, select:focus, textarea:focus {
+  border-color: var(--q-accent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--q-accent) 22%, transparent);
+}
+/* Movimiento reducido (preferencia del usuario) */
+:root[data-motion="reduce"] *,
+:root[data-motion="reduce"] *::before,
+:root[data-motion="reduce"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+/* Skeleton shimmer */
+@keyframes q-shimmer {
+  0% { background-position: -420px 0; }
+  100% { background-position: 420px 0; }
+}
+.q-skel {
+  background: linear-gradient(90deg, var(--q-panel2) 25%, color-mix(in srgb, var(--q-line) 55%, var(--q-panel2)) 50%, var(--q-panel2) 75%);
+  background-size: 840px 100%;
+  animation: q-shimmer 1.35s ease-in-out infinite;
+  border-radius: var(--q-radius-sm);
+}
+/* Foco visible accesible en elementos interactivos */
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--q-accent);
+  outline-offset: 2px;
+}
+/* ===== Fondo remodelado por capas (BackgroundFX) =====
+   Intensidad controlada por --q-bgi (0-100, preferencia del usuario).
+   Capas: resplandores de acento + viñeta de profundidad + grano sutil.
+   Estilos: aurora (movimiento lento) · mesh (malla estática) ·
+   grid (rejilla terminal) · minimal (solo degradado + un resplandor). */
+@keyframes q-drift-a {
+  0% { transform: translate3d(-4%, -3%, 0) scale(1); }
+  100% { transform: translate3d(7%, 5%, 0) scale(1.15); }
+}
+@keyframes q-drift-b {
+  0% { transform: translate3d(5%, 4%, 0) scale(1.1); }
+  100% { transform: translate3d(-6%, -4%, 0) scale(0.95); }
+}
+@keyframes q-twinkle {
+  0%, 100% { opacity: 0.15; transform: scale(0.8); }
+  50% { opacity: 0.9; transform: scale(1.25); }
+}
+@keyframes q-beam {
+  0% { transform: translateX(-160%) skewX(-18deg); opacity: 0; }
+  12% { opacity: 1; }
+  38% { opacity: 1; }
+  55% { transform: translateX(420%) skewX(-18deg); opacity: 0; }
+  100% { transform: translateX(420%) skewX(-18deg); opacity: 0; }
+}
+@keyframes q-meshpos {
+  0% { background-position: 0% 0%, 100% 0%, 50% 100%, 0 0; }
+  100% { background-position: 30% 18%, 72% 22%, 38% 82%, 0 0; }
+}
+@keyframes q-horizonpulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+.q-bgfx {
+  position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--q-panel) 55%, var(--q-bg)) 0%, var(--q-bg) 38%, color-mix(in srgb, var(--q-panel2) 45%, var(--q-bg)) 100%);
+}
+.q-bgfx .q-blob { position: absolute; border-radius: 9999px; will-change: transform; }
+.q-blob-a {
+  width: 66vw; height: 66vw; left: -6vw; top: -24vw;
+  background: radial-gradient(circle at 35% 35%,
+    color-mix(in srgb, var(--q-accent) calc(var(--q-bgi, 60) * 0.95%), transparent) 0%,
+    color-mix(in srgb, var(--q-accent) calc(var(--q-bgi, 60) * 0.52%), transparent) 34%,
+    color-mix(in srgb, var(--q-accent) calc(var(--q-bgi, 60) * 0.22%), transparent) 55%,
+    transparent 72%);
+  filter: blur(26px) saturate(1.45);
+}
+.q-blob-b {
+  width: 62vw; height: 62vw; right: -4vw; bottom: -26vw;
+  background: radial-gradient(circle at 60% 60%,
+    color-mix(in srgb, var(--q-accent2) calc(var(--q-bgi, 60) * 0.88%), transparent) 0%,
+    color-mix(in srgb, var(--q-accent2) calc(var(--q-bgi, 60) * 0.46%), transparent) 34%,
+    color-mix(in srgb, var(--q-accent2) calc(var(--q-bgi, 60) * 0.20%), transparent) 55%,
+    transparent 72%);
+  filter: blur(30px) saturate(1.45);
+}
+/* Partículas de polvo luminoso (aurora/malla) — posiciones fijadas desde React */
+.q-particle {
+  position: absolute; border-radius: 9999px;
+  background: var(--q-accent);
+  box-shadow: 0 0 6px 1px color-mix(in srgb, var(--q-accent) 70%, transparent);
+  animation: q-twinkle 4s ease-in-out infinite;
+}
+/* Haz de luz superior que barre la cabecera periódicamente */
+.q-beam {
+  position: absolute; top: -10%; left: 0; width: 26%; height: 55%;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--q-accent) calc(var(--q-bgi, 60) * 0.16%), transparent), transparent);
+  animation: q-beam 11s ease-in-out infinite;
+  pointer-events: none;
+}
+.q-bgfx[data-style="aurora"] .q-blob-a { animation: q-drift-a 26s ease-in-out infinite alternate; }
+.q-bgfx[data-style="aurora"] .q-blob-b { animation: q-drift-b 32s ease-in-out infinite alternate; }
+.q-bgfx[data-style="mesh"] {
+  background:
+    radial-gradient(760px 420px at 12% -6%, color-mix(in srgb, var(--q-accent) calc(var(--q-bgi, 60) * 0.52%), transparent), transparent 62%),
+    radial-gradient(880px 520px at 88% 4%, color-mix(in srgb, var(--q-accent2) calc(var(--q-bgi, 60) * 0.44%), transparent), transparent 60%),
+    radial-gradient(900px 560px at 55% 112%, color-mix(in srgb, var(--q-accent) calc(var(--q-bgi, 60) * 0.34%), transparent), transparent 62%),
+    linear-gradient(180deg, color-mix(in srgb, var(--q-panel) 55%, var(--q-bg)) 0%, var(--q-bg) 40%, color-mix(in srgb, var(--q-panel2) 45%, var(--q-bg)) 100%);
+}
+.q-bgfx[data-style="mesh"] .q-blob { display: none; }
+.q-bgfx[data-style="mesh"] { background-size: 175% 175%, 175% 175%, 175% 175%, 100% 100%; animation: q-meshpos 18s ease-in-out infinite alternate; }
+.q-bgfx[data-style="grid"] .q-gridfloor {
+  position: absolute; left: -25%; right: -25%; bottom: -6%; height: 46%;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--q-accent) calc(var(--q-bgi, 60) * 0.42%), transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--q-accent) calc(var(--q-bgi, 60) * 0.42%), transparent) 1px, transparent 1px);
+  background-size: 46px 46px;
+  transform: perspective(620px) rotateX(63deg) scale(1.6);
+  transform-origin: bottom center;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, black 34%, black 82%, transparent 100%);
+          mask-image: linear-gradient(180deg, transparent 0%, black 34%, black 82%, transparent 100%);
+}
+.q-bgfx[data-style="grid"] .q-horizon {
+  position: absolute; left: 0; right: 0; top: 57%; height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--q-accent) 80%, transparent) 30%, color-mix(in srgb, var(--q-accent2) 80%, transparent) 70%, transparent);
+  box-shadow: 0 0 14px 2px color-mix(in srgb, var(--q-accent) 55%, transparent);
+  animation: q-horizonpulse 5s ease-in-out infinite;
+}
+/* Paneles de cristal cuando el fondo está activo: el fondo respira a través de las superficies */
+[data-bgfx="true"] .q-glass {
+  background: color-mix(in srgb, var(--q-panel) 78%, transparent);
+  backdrop-filter: blur(14px) saturate(1.35);
+  -webkit-backdrop-filter: blur(14px) saturate(1.35);
+}
+.q-bgfx[data-style="grid"] {
+  background:
+    radial-gradient(900px 460px at 50% -10%, color-mix(in srgb, var(--q-accent) calc(var(--q-bgi, 60) * 0.45%), transparent), transparent 65%),
+    linear-gradient(180deg, color-mix(in srgb, var(--q-panel) 55%, var(--q-bg)) 0%, var(--q-bg) 40%, color-mix(in srgb, var(--q-panel2) 40%, var(--q-bg)) 100%);
+}
+.q-bgfx[data-style="grid"] .q-blob-b { display: none; }
+.q-bgfx[data-style="grid"] .q-gridlines {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--q-accent) calc(var(--q-bgi, 60) * 0.30%), transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--q-accent) calc(var(--q-bgi, 60) * 0.30%), transparent) 1px, transparent 1px);
+  background-size: 46px 46px;
+  -webkit-mask-image: radial-gradient(ellipse 95% 78% at 50% 20%, black 52%, transparent 84%);
+          mask-image: radial-gradient(ellipse 95% 78% at 50% 20%, black 52%, transparent 84%);
+}
+.q-bgfx[data-style="minimal"] .q-blob-b { display: none; }
+.q-bgfx[data-style="minimal"] .q-blob-a {
+  width: 46vw; height: 46vw; left: -14vw; top: -20vw;
+  background: radial-gradient(circle at 35% 35%, color-mix(in srgb, var(--q-accent) calc(var(--q-bgi, 60) * 0.34%), transparent) 0%, transparent 60%);
+}
+/* Viñeta de profundidad + grano fotográfico (piel premium, sin coste perceptible) */
+.q-bgfx::after {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 120% 90% at 50% 42%, transparent 58%, color-mix(in srgb, var(--q-bg) 26%, transparent) 100%);
+}
+.q-noise {
+  position: absolute; inset: 0; opacity: calc(var(--q-bgi, 60) / 100 * 0.05); mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@media (prefers-reduced-motion: reduce) {
+  .q-bgfx .q-blob { animation: none !important; }
+}
+.q-card-shadow { box-shadow: 0 1px 0 0 rgb(255 255 255 / 0.03) inset, 0 10px 28px -18px rgb(0 0 0 / 0.55); }
+:root[data-theme="daylight"] .q-card-shadow { box-shadow: 0 1px 2px rgb(16 24 40 / 0.06), 0 12px 32px -20px rgb(16 24 40 / 0.25); }

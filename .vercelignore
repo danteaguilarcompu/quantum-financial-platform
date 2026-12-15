@@ -1,0 +1,9 @@
+node_modules
+frontend/node_modules
+frontend/dist
+backend/data
+backend/tests
+.git
+*.md
+docs
+run.ps1
