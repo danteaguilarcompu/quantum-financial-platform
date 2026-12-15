@@ -759,3 +759,16 @@ def reports_export(rid: int, format: str = "md"):
         media_type="text/markdown",
         headers={"Content-Disposition": f"attachment; filename=quantum-{rid}.md"},
     )
+
+
+# Servir el frontend compilado desde el mismo servicio (un solo origen en producción,
+# p. ej. Render). Solo si QUANTUM_SERVE_FRONTEND=1 y existe frontend/dist.
+import os as _os2
+from pathlib import Path as _Path
+
+if _os2.getenv("QUANTUM_SERVE_FRONTEND") == "1":
+    _dist = _Path(__file__).resolve().parent.parent.parent / "frontend" / "dist"
+    if _dist.exists():
+        from fastapi.staticfiles import StaticFiles
+
+        app.mount("/", StaticFiles(directory=str(_dist), html=True), name="frontend")

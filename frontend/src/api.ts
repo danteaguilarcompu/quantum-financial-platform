@@ -1,5 +1,7 @@
+const API_BASE: string = (import.meta as any).env?.VITE_API_BASE || "";
+
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
-  const r = await fetch(path, { headers: { "Content-Type": "application/json" }, ...init });
+  const r = await fetch(API_BASE + path, { headers: { "Content-Type": "application/json" }, ...init });
   if (!r.ok) {
     let detail = `HTTP ${r.status}`;
     try { detail = (await r.json()).detail || detail; } catch { /* noop */ }

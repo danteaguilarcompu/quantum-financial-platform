@@ -1,0 +1,15 @@
+# Blueprint de Render (gratuito): un solo servicio web que sirve API + frontend compilado.
+# En el dashboard de Render: New -> Blueprint, elige este repo y se crea tal cual.
+services:
+  - type: web
+    name: quantum
+    runtime: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt && cd frontend && npm install && npm run build
+    startCommand: cd backend && QUANTUM_SERVE_FRONTEND=1 uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.4
+      - key: SEC_USER_AGENT
+        value: QUANTUM Research research@example.com
